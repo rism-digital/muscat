@@ -458,7 +458,7 @@ function marc_validate_240m(value, element) {
 		/,(?! )/.test(scoring) ||
 		commas.length > 3 ||
 		scoring.includes("/") ||
-		/\d/.test(outsideParentheses)
+		/\b\d+\b/.test(outsideParentheses)
 	);
 }
 
