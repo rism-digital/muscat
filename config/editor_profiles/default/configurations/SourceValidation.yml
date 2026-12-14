@@ -52,7 +52,6 @@ client:
     tag_overrides:
       exclude:
         m:
-        - collection
         - theoretica_source
         - libretto_edition 
         - composite_volume
