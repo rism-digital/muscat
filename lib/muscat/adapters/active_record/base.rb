@@ -1,4 +1,5 @@
 require 'patches/sunspot/session_ext.rb'
+require 'patches/sunspot/query/abstract_fulltext_ext.rb'
 require 'patches/sunspot/session_proxy/thread_local_session_proxy_ext.rb'
 
 
