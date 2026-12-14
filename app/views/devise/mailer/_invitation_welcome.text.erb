@@ -1,0 +1,19 @@
+Your username is: <%= @resource.username %>
+
+This is the URL to access Muscat: https://muscat.rism.info/
+
+<% if @invitation_sigla.any? %>
+You have permissions to enter and edit records for the following sigla (first 20 shown): <%= @invitation_sigla.join(", ") %><% if @invitation_sigla_remaining.positive? %> (<%= @invitation_sigla_remaining %> more)<% end %>
+<% else %>
+No sigla have been assigned yet. Please contact the editorial team if you need access.
+<% end %>
+
+You have been added to the Muscat Google Group discussion list. It is a low-traffic list, but it includes all Muscat users and is the official communication channel for updates and changes relating to Muscat.
+
+If you are using the Slack communication platform, you can also join the RISM discussion workspace there: https://rismcommunity.slack.com/
+
+Some Muscat tutorials are available on RISM's Muscat page: https://rism.info/community/muscat/tutorials.html
+
+These serve as an introduction to how Muscat works. The step-by-step guides emphasize the most important fields. In the Muscat program itself, in-depth guidelines are available when you click on the question mark symbol for each field.
+
+Use the tutorials for your reference and feel free to get started in Muscat with your first records. A member of our editorial team, Steffen Voss, will watch as they arrive and he will offer feedback and assistance. In the meantime, if you have any questions, contact Steffen Voss directly: Steffen.Voss@bsb-muenchen.de or send him a message through the Muscat commenting feature (on any record, type @ and select his name from the list).

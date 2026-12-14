@@ -1,0 +1,39 @@
+<p style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
+  Your username is: <%= @resource.username %>
+</p>
+
+<p style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
+  This is the URL to access Muscat: <%= link_to("https://muscat.rism.info/", "https://muscat.rism.info/") %>
+</p>
+
+<div style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
+  <% if @invitation_sigla.any? %>
+  You have permissions to enter and edit records for the following sigla (first 20 shown):
+  <div style="margin-top:8px;padding:10px 12px;border:1px solid #dddddd;border-radius:4px;background-color:#eeeeee;color:#273746;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:22px;overflow-wrap:break-word;">
+    <%= @invitation_sigla.join(", ") %>
+  </div>
+  <% if @invitation_sigla_remaining.positive? %> (<%= @invitation_sigla_remaining %> more)<% end %>
+  <% else %>
+  No sigla have been assigned yet. Please contact the editorial team if you need access.
+  <% end %>
+</div>
+
+<p style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
+  You have been added to the Muscat Google Group discussion list. It is a low-traffic list, but it includes all Muscat users and is the official communication channel for updates and changes relating to Muscat.
+</p>
+
+<p style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
+  If you are using the Slack communication platform, you can also join the RISM discussion workspace there: <%= link_to("https://rismcommunity.slack.com/", "https://rismcommunity.slack.com/") %>
+</p>
+
+<p style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
+  Some Muscat tutorials are available on RISM's Muscat page: <%= link_to("https://rism.info/community/muscat/tutorials.html", "https://rism.info/community/muscat/tutorials.html") %>
+</p>
+
+<p style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
+  These serve as an introduction to how Muscat works. The step-by-step guides emphasize the most important fields. In the Muscat program itself, in-depth guidelines are available when you click on the question mark symbol for each field.
+</p>
+
+<p style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
+  Use the tutorials for your reference and feel free to get started in Muscat with your first records. A member of our editorial team, Steffen Voss, will watch as they arrive and he will offer feedback and assistance. In the meantime, if you have any questions, contact Steffen Voss directly: <%= mail_to("Steffen.Voss@bsb-muenchen.de") %> or send him a message through the Muscat commenting feature (on any record, type @ and select his name from the list).
+</p>

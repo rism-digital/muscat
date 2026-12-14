@@ -47,7 +47,8 @@
               </div>
             <% end %>
 
-            <p style="margin:0;font-size:13px;line-height:21px;color:#77838f;"><%= t("devise.mailer.invitation_instructions.ignore") %></p>
+            <%= render "devise/mailer/invitation_welcome" %>
+
           </td>
         </tr>
 

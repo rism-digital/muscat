@@ -227,7 +227,7 @@ ActiveAdmin.register InventoryItem do
   filter :title_eq, :label => proc {I18n.t(:any_field_contains)}, :as => :string
 
   filter :id_with_integer, :label => proc {I18n.t(:is_in_folder)}, as: :select, 
-         collection: proc{Folder.where(folder_type: "InventoryItem").collect {|c| [c.lib_siglum, "folder_id:#{c.id}"]}}
+         collection: proc{Folder.where(folder_type: "InventoryItem").collect {|c| [c.name, "folder_id:#{c.id}"]}}
   
   filter :source_id_with_integer, :label => proc {I18n.t(:"record_types.inventory")}, as: :select, 
          collection: proc{Source.where(record_type: MarcSource::RECORD_TYPES[:inventory]).or(Source.where(record_type: MarcSource::RECORD_TYPES[:inventory_edition])).collect {|c| [c.title, "source_id:#{c.id}"]}}
