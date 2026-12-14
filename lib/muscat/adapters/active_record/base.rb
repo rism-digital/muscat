@@ -1,3 +1,4 @@
+require 'muscat/search_validation'
 require 'patches/sunspot/session_ext.rb'
 require 'patches/sunspot/query/abstract_fulltext_ext.rb'
 require 'patches/sunspot/session_proxy/thread_local_session_proxy_ext.rb'
@@ -25,7 +26,9 @@ module Muscat
   module Adapters
     module ActiveRecord
       module Base
-        MAX_PER_PAGE = 30
+        include Muscat::SearchValidation
+
+        MAX_PER_PAGE = Muscat::SearchValidation::DEFAULT_PER_PAGE
 
         def get_terms(field)
           solr = Sunspot.session.get_connection
@@ -35,10 +38,11 @@ module Muscat
           Hash[*response["facet_counts"]["facet_fields"][field]].keys
         end
 
-        def search_as_ransack(params)
-          fields, order, with, page = unpack_params(params)
-          per_page = params.has_key?(:per_page) ? params[:per_page] : MAX_PER_PAGE
-          search_with_solr(fields, order, with, page, per_page)
+        # bulk is a trusted Ruby option, never read from request parameters.
+        def search_as_ransack(params, bulk: false)
+          page, per_page = bounded_search_pagination(params[:page], params[:per_page], bulk: bulk)
+          fields, order, with, = unpack_params(params)
+          search_with_solr(fields, order, with, page, per_page, bulk: bulk)
         end
 
         def near_items_as_ransack(params, item)
@@ -47,8 +51,8 @@ module Muscat
           # page values will be 0 if the prev/next item are on the same result page
           prev_page = 0
           next_page = 0
-          per_page = params.has_key?(:per_page) ? params[:per_page].to_i : MAX_PER_PAGE rescue per_page = MAX_PER_PAGE
-          fields, order, with, page = unpack_params(params)
+          page, per_page = bounded_search_pagination(params[:page], params[:per_page])
+          fields, order, with, = unpack_params(params)
           results, hits = search_with_solr(fields, order, with, page, per_page)
 
           position = results.index(item)
@@ -89,7 +93,8 @@ module Muscat
 
         private
 
-        def search_with_solr(fields = [], order = {}, with_filter = {}, page = 1, per_page = MAX_PER_PAGE)
+        def search_with_solr(fields = [], order = {}, with_filter = {}, page = 1, per_page = MAX_PER_PAGE, bulk: false)
+          page, per_page = bounded_search_pagination(page, per_page, bulk: bulk)
           model = self.to_s
           solr_results = self.solr_search do
             adjust_solr_params do |p|
@@ -140,6 +145,7 @@ module Muscat
         end # search_with_solr
 
         def unpack_params(params)
+          validate_search_size!(params)
           fields = []
           order = {}
           with = {}
@@ -237,6 +243,7 @@ module Muscat
 
           return fields, order, with, page
         end
+
       end
     end
   end

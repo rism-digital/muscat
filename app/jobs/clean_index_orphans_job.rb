@@ -56,13 +56,13 @@ class CleanIndexOrphansJob < ApplicationJob
         
         begin_time = Time.now
         
-        results, hits = model.search_as_ransack(params)
+        results, hits = model.search_as_ransack(params, bulk: true)
         total_ids += find_orphans_from(model, hits)
         
         # insert the next ones
         for page in 2..results.total_pages
             params[:page] = page
-            r, h = model.search_as_ransack(params)
+            r, h = model.search_as_ransack(params, bulk: true)
             total_ids += find_orphans_from(model, h)
         end
         

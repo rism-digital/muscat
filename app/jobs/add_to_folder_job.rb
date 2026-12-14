@@ -23,14 +23,14 @@ class AddToFolderJob < Muscat::ProgressTrackingJob
 		update_progress_max(0)
     
     @params[:per_page] = 1000
-    results, hits = @model.search_as_ransack(@params)
+    results, hits = @model.search_as_ransack(@params, bulk: true)
     
     all_items = []
     results.each { |s| all_items << s }
     # insert the next ones
     for page in 2..results.total_pages
       @params[:page] = page
-      r, h = @model.search_as_ransack(@params)
+      r, h = @model.search_as_ransack(@params, bulk: true)
       r.each { |s| all_items << s }
     end
     
