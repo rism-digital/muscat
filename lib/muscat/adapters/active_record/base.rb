@@ -40,8 +40,8 @@ module Muscat
 
         # bulk is a trusted Ruby option, never read from request parameters.
         def search_as_ransack(params, bulk: false)
-          page, per_page = bounded_search_pagination(params[:page], params[:per_page], bulk: bulk)
-          fields, order, with, = unpack_params(params)
+          fields, order, with, page = unpack_params(params)
+          page, per_page = bounded_search_pagination(page, params[:per_page], bulk: bulk)
           search_with_solr(fields, order, with, page, per_page, bulk: bulk)
         end
 
@@ -51,8 +51,8 @@ module Muscat
           # page values will be 0 if the prev/next item are on the same result page
           prev_page = 0
           next_page = 0
-          page, per_page = bounded_search_pagination(params[:page], params[:per_page])
-          fields, order, with, = unpack_params(params)
+          fields, order, with, page = unpack_params(params)
+          page, per_page = bounded_search_pagination(page, params[:per_page])
           results, hits = search_with_solr(fields, order, with, page, per_page)
 
           position = results.index(item)
@@ -95,6 +95,7 @@ module Muscat
 
         def search_with_solr(fields = [], order = {}, with_filter = {}, page = 1, per_page = MAX_PER_PAGE, bulk: false)
           page, per_page = bounded_search_pagination(page, per_page, bulk: bulk)
+          validate_search_fields!(fields, order, with_filter)
           model = self.to_s
           solr_results = self.solr_search do
             adjust_solr_params do |p|
@@ -102,12 +103,7 @@ module Muscat
             end
 
             if !order.empty?
-              begin
-                order_by order[:field], order[:order]
-              rescue Sunspot::UnrecognizedFieldError => e
-                puts "Possible stale order_by field: #{order[:field]}"
-                puts e.message
-              end
+              order_by order[:field], order[:order]
             end
 
             fields.each do |f|
@@ -124,8 +120,8 @@ module Muscat
 
             with_filter.each do |field, value|
               if value.is_a?(Hash)
-                start_date = ApplicationHelper.to_sanitized_date(value[:start])
-                end_date = ApplicationHelper.to_sanitized_date(value[:end])
+                start_date = value[:start]
+                end_date = value[:end]
                 if field.to_s.match("_times")
                   with(value[:field]).between(
                     start_date..end_date
@@ -142,14 +138,23 @@ module Muscat
             paginate :page => page, :per_page => per_page
           end
           return solr_results.results, solr_results.hits
+        rescue Sunspot::UnrecognizedFieldError
+          raise ActionController::BadRequest, "Unknown search field"
+        rescue RSolr::Error::Http => error
+          # Solr rejects malformed query syntax with HTTP 400. Return that
+          # status to the client without exposing Solr's internal error body.
+          # Connection failures and server errors must remain server errors.
+          raise unless error.response && error.response[:status].to_i == 400
+
+          raise ActionController::BadRequest, "Invalid search query"
         end # search_with_solr
 
         def unpack_params(params)
-          validate_search_size!(params)
+          validate_search_parameters!(params)
           fields = []
           order = {}
           with = {}
-          page = params.has_key?(:page) ? params[:page].to_i : 1
+          page = positive_search_integer(params[:page], 1)
 
           if params.has_key?(:order)
             order = params[:order].include?("_asc") ? "asc" : "desc"
@@ -171,11 +176,11 @@ module Muscat
             time_gteq = {}
             time_lteq = {}
 
-            options.keys.each do |key|
-              k = key.to_s.gsub("_contains", "_cont")
+            options.each_pair do |key, value|
+              k = key.to_s.sub(/_contains\z/, "_cont")
               # Skip to the next one if the value
               # for this query is empty
-              next if options[k] == ""
+              next if value == ""
 
               # Barebones field parser
               # Accepts only one field name
@@ -186,31 +191,31 @@ module Muscat
               # just use another predicate
               # and no field will be used
               f = []
-              if k.to_s.match("cont") # :filter xxx_contains
-                field = k.to_s.gsub("_cont", "")
+              if k.end_with?("_cont") # :filter xxx_contains
+                field = k.delete_suffix("_cont")
                 # split it!
                 if field.include? "_or_"
                   f.concat(field.split("_or_"))
                 else
                   f << field.underscore.to_sym
                 end
-                fields << { :fields => f, :value => options[k] }
-              elsif k.to_s.match("with_integer") # :filter zzz_with_integer
+                fields << { :fields => f, :value => value }
+              elsif k.end_with?("_with_integer") # :filter zzz_with_integer
                 # The field to filter with is
                 # in the value
-                field, id = options[k].split(":")
+                field, id = parse_search_filter(value)
                 id = ActiveModel::Type::Boolean.new.cast(id) if id.to_s.downcase.strip == "true" || id.to_s.downcase.strip == "false"
                 with[field] = id
-              elsif k.to_s.match("gteq") # :Greather than time range
-                field = k.to_s.gsub("_gteq", "")
-                time_gteq[field] = options[k]
-              elsif k.to_s.match("lteq") # :Lesser than time range
-                field = k.to_s.gsub("_lteq", "")
-                time_lteq[field] = options[k]
+              elsif k.end_with?("_gteq") # :Greather than time range
+                field = k.delete_suffix("_gteq")
+                time_gteq[field] = parse_search_date(value)
+              elsif k.end_with?("_lteq") # :Lesser than time range
+                field = k.delete_suffix("_lteq")
+                time_lteq[field] = parse_search_date(value)
               else # all the other ransack predicates
                 # make an "any" search, field is empty
                 # so the value is applied to all
-                fields << { :fields => [], :value => options[k] }
+                fields << { :fields => [], :value => value }
               end
             end
 

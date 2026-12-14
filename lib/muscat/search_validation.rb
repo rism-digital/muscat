@@ -29,6 +29,88 @@ module Muscat
 
     private
 
+    # Reject unexpected parameter shapes before string parsing. Field syntax
+    # belongs to the parameter names; fulltext values remain eDisMax input.
+    def validate_search_parameters!(params)
+      unless params.is_a?(Hash) || params.is_a?(ActionController::Parameters)
+        raise ActionController::BadRequest, "Search parameters must be a mapping"
+      end
+      if params.has_key?(:order)
+        order = params[:order]
+        unless order.is_a?(String) && order.valid_encoding? && order.match?(/\A[a-zA-Z0-9_]+_(asc|desc)\z/)
+          raise ActionController::BadRequest, "Invalid search order"
+        end
+      end
+
+      validate_search_size!(params)
+      params[:q]&.each_pair do |key, value|
+        name = key.to_s
+        unless (key.is_a?(String) || key.is_a?(Symbol)) && name.valid_encoding? && name.match?(/\A[a-zA-Z0-9_]+\z/) && value.valid_encoding?
+          raise ActionController::BadRequest, "Invalid search filter"
+        end
+      end
+    end
+
+    # Despite the legacy predicate name, values can be sigla, workflow stages,
+    # or booleans as well as IDs. Validate field:value structure, not integers;
+    # preserve colons inside the value instead of silently truncating it.
+    def parse_search_filter(value)
+      field, filter_value = value.split(":", 2)
+      unless field.match?(/\A[a-zA-Z0-9_]+\z/) && filter_value.present?
+        raise ActionController::BadRequest, "Search filters must use field:value"
+      end
+
+      [field, filter_value]
+    end
+
+    # The UI supplies years or ISO dates. Reject invalid dates rather than
+    # silently changing them to today's date through the generic date helper.
+    def parse_search_date(value)
+      if value.match?(/\A[0-9]{4}\z/)
+        DateTime.strptime(value, "%Y")
+      elsif value.match?(/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/)
+        DateTime.iso8601(value)
+      else
+        raise ActionController::BadRequest, "Search dates must use YYYY or YYYY-MM-DD"
+      end
+    rescue Date::Error
+      raise ActionController::BadRequest, "Invalid search date"
+    end
+
+    # Check against Sunspot's schema before execution, rather than maintaining
+    # another list of fields. Reject incompatible sort/date/equality operations
+    # here so Sunspot does not fail while casting user-supplied values.
+    def validate_search_fields!(fields, order, filters)
+      setup = Sunspot::Setup.for(self)
+      fields.each { |entry| entry[:fields].each { |name| setup.text_fields(name) } }
+      if order.present? && setup.field(order[:field]).multiple?
+        raise ActionController::BadRequest, "Cannot sort by a multiple-value field"
+      end
+      filters.each do |name, value|
+        field = setup.field(value.is_a?(Hash) ? value[:field] : name)
+        if value.is_a?(Hash)
+          unless field.type.is_a?(Sunspot::Type::TimeType)
+            raise ActionController::BadRequest, "Date ranges require a date field"
+          end
+        else
+          # These fields require coordinates or Ruby classes, not string
+          # equality values from a browser's field:value select filter.
+          if [Sunspot::Type::LocationType, Sunspot::Type::LatlonType, Sunspot::Type::ClassType].any? { |type| field.type.is_a?(type) }
+            raise ActionController::BadRequest, "Unsupported search filter field"
+          end
+          # Only this conversion handles user input; do not broadly rescue
+          # programming errors or failures from executing a Solr request.
+          begin
+            field.to_indexed(value)
+          rescue ArgumentError, TypeError
+            raise ActionController::BadRequest, "Invalid search filter value"
+          end
+        end
+      end
+    rescue Sunspot::UnrecognizedFieldError
+      raise ActionController::BadRequest, "Unknown search field"
+    end
+
     # Apply the same bounds to index searches and previous/next navigation.
     # Only explicit Ruby callers can select bulk limits; request parameters
     # must never enable this option.
