@@ -1,5 +1,12 @@
 module Muscat
   module SearchValidation
+    # A distinct error lets controllers recover from invalid searches without
+    # swallowing unrelated HTTP 400 errors elsewhere in the application.
+    class InvalidSearch < ActionController::BadRequest; end
+
+    # Preserve HTTP 400 on paths that do not use the browser recovery handler.
+    ActionDispatch::ExceptionWrapper.rescue_responses[InvalidSearch.name] = :bad_request
+
     # Shared search configuration. These are application policy limits, not
     # measured Solr capacity limits; keep eDisMax syntax intact within them.
 
@@ -33,12 +40,12 @@ module Muscat
     # belongs to the parameter names; fulltext values remain eDisMax input.
     def validate_search_parameters!(params)
       unless params.is_a?(Hash) || params.is_a?(ActionController::Parameters)
-        raise ActionController::BadRequest, "Search parameters must be a mapping"
+        raise InvalidSearch, "Search parameters must be a mapping"
       end
       if params.has_key?(:order)
         order = params[:order]
         unless order.is_a?(String) && order.valid_encoding? && order.match?(/\A[a-zA-Z0-9_]+_(asc|desc)\z/)
-          raise ActionController::BadRequest, "Invalid search order"
+          raise InvalidSearch, "Invalid search order"
         end
       end
 
@@ -46,7 +53,7 @@ module Muscat
       params[:q]&.each_pair do |key, value|
         name = key.to_s
         unless (key.is_a?(String) || key.is_a?(Symbol)) && name.valid_encoding? && name.match?(/\A[a-zA-Z0-9_]+\z/) && value.valid_encoding?
-          raise ActionController::BadRequest, "Invalid search filter"
+          raise InvalidSearch, "Invalid search filter"
         end
       end
     end
@@ -57,7 +64,7 @@ module Muscat
     def parse_search_filter(value)
       field, filter_value = value.split(":", 2)
       unless field.match?(/\A[a-zA-Z0-9_]+\z/) && filter_value.present?
-        raise ActionController::BadRequest, "Search filters must use field:value"
+        raise InvalidSearch, "Search filters must use field:value"
       end
 
       [field, filter_value]
@@ -71,10 +78,10 @@ module Muscat
       elsif value.match?(/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/)
         DateTime.iso8601(value)
       else
-        raise ActionController::BadRequest, "Search dates must use YYYY or YYYY-MM-DD"
+        raise InvalidSearch, "Search dates must use YYYY or YYYY-MM-DD"
       end
     rescue Date::Error
-      raise ActionController::BadRequest, "Invalid search date"
+      raise InvalidSearch, "Invalid search date"
     end
 
     # Check against Sunspot's schema before execution, rather than maintaining
@@ -84,31 +91,31 @@ module Muscat
       setup = Sunspot::Setup.for(self)
       fields.each { |entry| entry[:fields].each { |name| setup.text_fields(name) } }
       if order.present? && setup.field(order[:field]).multiple?
-        raise ActionController::BadRequest, "Cannot sort by a multiple-value field"
+        raise InvalidSearch, "Cannot sort by a multiple-value field"
       end
       filters.each do |name, value|
         field = setup.field(value.is_a?(Hash) ? value[:field] : name)
         if value.is_a?(Hash)
           unless field.type.is_a?(Sunspot::Type::TimeType)
-            raise ActionController::BadRequest, "Date ranges require a date field"
+            raise InvalidSearch, "Date ranges require a date field"
           end
         else
           # These fields require coordinates or Ruby classes, not string
           # equality values from a browser's field:value select filter.
           if [Sunspot::Type::LocationType, Sunspot::Type::LatlonType, Sunspot::Type::ClassType].any? { |type| field.type.is_a?(type) }
-            raise ActionController::BadRequest, "Unsupported search filter field"
+            raise InvalidSearch, "Unsupported search filter field"
           end
           # Only this conversion handles user input; do not broadly rescue
           # programming errors or failures from executing a Solr request.
           begin
             field.to_indexed(value)
           rescue ArgumentError, TypeError
-            raise ActionController::BadRequest, "Invalid search filter value"
+            raise InvalidSearch, "Invalid search filter value"
           end
         end
       end
     rescue Sunspot::UnrecognizedFieldError
-      raise ActionController::BadRequest, "Unknown search field"
+      raise InvalidSearch, "Unknown search field"
     end
 
     # Apply the same bounds to index searches and previous/next navigation.
@@ -121,7 +128,7 @@ module Muscat
       max_offset = bulk ? MAX_BULK_OFFSET : MAX_SEARCH_OFFSET
 
       if per_page > max_per_page || (page - 1) * per_page > max_offset
-        raise ActionController::BadRequest, "Search pagination exceeds the allowed limit"
+        raise InvalidSearch, "Search pagination exceeds the allowed limit"
       end
 
       [page, per_page]
@@ -134,7 +141,7 @@ module Muscat
       return default if value.nil?
 
       unless (value.is_a?(String) || value.is_a?(Integer)) && value.to_s.match?(/\A[0-9]{1,10}\z/) && value.to_i.positive?
-        raise ActionController::BadRequest, "Search pagination must use positive integers"
+        raise InvalidSearch, "Search pagination must use positive integers"
       end
 
       value.to_i
@@ -148,20 +155,20 @@ module Muscat
       return if options.nil?
 
       unless options.is_a?(Hash) || options.is_a?(ActionController::Parameters)
-        raise ActionController::BadRequest, "Search filters must be a mapping"
+        raise InvalidSearch, "Search filters must be a mapping"
       end
       if options.keys.size > MAX_SEARCH_FILTERS
-        raise ActionController::BadRequest, "Too many search filters"
+        raise InvalidSearch, "Too many search filters"
       end
 
       total_bytes = 0
       options.each_pair do |key, value|
         unless value.is_a?(String)
-          raise ActionController::BadRequest, "Search filter values must be text"
+          raise InvalidSearch, "Search filter values must be text"
         end
         total_bytes += key.to_s.bytesize + value.bytesize
         if value.bytesize > MAX_SEARCH_VALUE_BYTES || total_bytes > MAX_SEARCH_BYTES
-          raise ActionController::BadRequest, "Search text exceeds the allowed limit"
+          raise InvalidSearch, "Search text exceeds the allowed limit"
         end
       end
     end

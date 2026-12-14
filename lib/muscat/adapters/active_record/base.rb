@@ -139,14 +139,14 @@ module Muscat
           end
           return solr_results.results, solr_results.hits
         rescue Sunspot::UnrecognizedFieldError
-          raise ActionController::BadRequest, "Unknown search field"
+          raise Muscat::SearchValidation::InvalidSearch, "Unknown search field"
         rescue RSolr::Error::Http => error
           # Solr rejects malformed query syntax with HTTP 400. Return that
           # status to the client without exposing Solr's internal error body.
           # Connection failures and server errors must remain server errors.
           raise unless error.response && error.response[:status].to_i == 400
 
-          raise ActionController::BadRequest, "Invalid search query"
+          raise Muscat::SearchValidation::InvalidSearch, "Invalid search query"
         end # search_with_solr
 
         def unpack_params(params)

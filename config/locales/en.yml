@@ -1,5 +1,7 @@
 ---
 en:
+  search:
+    invalid_parameters: "Your search could not be processed. Please check your filters and try again."
   users:
     create: Create
     created: "The user %{email} was created and activated."

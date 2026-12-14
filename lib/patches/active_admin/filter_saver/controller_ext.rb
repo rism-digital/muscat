@@ -9,6 +9,19 @@ module ActiveAdmin
     module Controller
  
       private
+
+      # Discard only this resource's saved search after validation fails.
+      # Clear it before redirecting so selection-mode restoration cannot bring
+      # the malformed filter back and cause a redirect/notification loop.
+      def clear_saved_search_filters
+        return unless cookies["tab-id"].present?
+
+        saved_filters = get_saved_filters_for(cookies["tab-id"])
+        %w[last_search_filter last_search_page last_per_page last_order_page last_scope].each do |key|
+          saved_filters[key]&.delete(controller_name)
+        end
+        cookies.signed["tab-store"] = { value: saved_filters }
+      end
  
       def get_saved_filters_for(tag)
         # store in the session - only for testing!

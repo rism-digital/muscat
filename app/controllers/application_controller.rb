@@ -89,6 +89,8 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  rescue_from "Muscat::SearchValidation::InvalidSearch", with: :handle_invalid_search
+
   def user_for_paper_trail
    current_user.try :name rescue nil
   end
@@ -113,6 +115,27 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  def handle_invalid_search(exception)
+    # Handled exceptions no longer reach ExceptionNotification's middleware,
+    # so report them explicitly using the existing notifier configuration.
+    begin
+      ExceptionNotifier.notify_exception(exception, env: request.env)
+    rescue StandardError => notification_error
+      # An SMTP/notifier outage must not prevent recovery from a bad search.
+      Rails.logger.error("Search error notification failed (#{notification_error.class})")
+    end
+
+    message = I18n.t("search.invalid_parameters")
+    respond_to do |format|
+      format.html do
+        clear_saved_search_filters if respond_to?(:clear_saved_search_filters, true)
+        redirect_to url_for(action: :index, id: nil, clear_filters: true, only_path: true), flash: { error: message }
+      end
+      format.json { render json: { error: message }, status: :bad_request }
+      format.any { head :bad_request }
+    end
+  end
 
   def signing_out?
     devise_controller? && controller_path == "active_admin/devise/sessions" && action_name == "destroy"
