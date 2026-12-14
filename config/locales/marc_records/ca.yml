@@ -33,6 +33,22 @@ ca:
     when_to_input_new_record: Quan crear un nou registro (música impresa)
     workflow: Flux de treball
     'yes': 'Sí'
+  inventories:
+    identifications: "Identifications"
+    inventory_item_transcription: "Transcription of item in the inventory"
+    inventory_source_link: "Link to the inventory source"
+    inventory_category_section: "Category/Section in the inventory"
+    inventory_item_number_page: "Number/page in the inventory"
+    inventory_full_transcription: "Full transcription of item"
+    inventory_variant_title: "Variant title of item"
+    inventory_guidelines: "Guidelines: Like in TOC, index"
+    inventory_incipits: "Incipits as given on item in the inventory"
+    standardized_piece_description: "Standardized description of the piece recorded in the inventory"
+    standardized_description_guidelines: "Guidelines: Encoded form of the transcription area"
+    original_source_material_description: "Material description of the original source listed in the inventory"
+    identified_printed_edition_exemplar: "Identified exemplar of the printed edition"
+    identified_printed_edition: Identified printed edition
+    exemplar: "Exemplar"
   languages:
     albanian: Albanès
     afrikaans: Afrikaans
@@ -534,6 +550,7 @@ ca:
     general_note_incipits: Nota general per als íncipits musicals
     general_note_institution: Nota general
     general_note_personal: Nota general
+    genre: Genre
     geodata: Geographic information
     geographic_area_code: Codi d'àrea geogràfica
     geographic_name: Nom geogràfic
@@ -585,6 +602,7 @@ ca:
     invalid_standard_number: Número o codi estàndard cancel·lat/invàlid
     inventory: Inventari
     inventory_item: Exemplar de l'inventari
+    inventory_items: Inventory items
     inventory_number: Número d'inventari
     inventory_source: Font de l'inventari
     isbn: ISBN
@@ -854,6 +872,7 @@ ca:
     retrospective_conversion: Conversió retrospectiva
     rism_id_number: RISM id
     role: Rol
+    scoring: Scoring
     scoring_in_movement: Instrumentació del moviment
     scoring_summary: Instrumentació
     scribe: Copista
@@ -978,22 +997,7 @@ ca:
     work_tag_type: Tipus d'etiqueta
     year: Any
     years_birth_death: Anys de naixement i mort
-  inventories:
-    exemplar: "Exemplar"
-    identifications: "Identificacions"
-    identified_printed_edition: "Edició impresa identificada"
-    identified_printed_edition_exemplar: "Exemplar de l'edició impresa identificada"
-    inventory_category_section: "Categoria/secció de l'inventari"
-    inventory_full_transcription: "Transcripció completa de l'element de l'inventari"
-    inventory_incipits: "Íncipits tal com apareixen en l'element de l'inventari"
-    inventory_item_number_page: "Número/pàgina de l'element de l'inventari"
-    inventory_item_transcription: "Transcripció de l'element de l'inventari"
-    inventory_source_link: "Enllaç a la font de l'inventari"
-    inventory_variant_title: "Títol variant de l'element de l'inventari"
-    original_source_material_description: "Descripció material de la font original consignada a l'inventari"
-    standardized_piece_description: "Descripció estandarditzada de la peça registrada a l'inventari"
   relations:
-    P60190: "Edició impresa identificada"
     P60191: "Font relacionada"
     P60198: "Material suplementari"
     P60311: "Copiat des de"
@@ -1003,6 +1007,7 @@ ca:
     P60274: "Arranjat com a"
     P60194: "Insertat en"
     P60183: "Insert"
+    P60190: "Identified printed edition"
   relations_works:
     P60250: "Obra derivada"
     P60305: "Basat en"

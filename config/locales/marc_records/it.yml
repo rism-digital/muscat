@@ -33,6 +33,22 @@ it:
     when_to_input_new_record: Quando inserire una nuova scheda (edizioni musicali a stampa)
     workflow: Workflow
     'yes': 'Sì'
+  inventories:
+    identifications: "Identificazioni"
+    inventory_item_transcription: "Trascrizione della voce d'inventario"
+    inventory_source_link: "Collegamento alla fonte dell'inventario"
+    inventory_category_section: "Categoria o sezione nell'inventario"
+    inventory_item_number_page: "Numero e pagina nell'inventario"
+    inventory_full_transcription: "Trascrizione completa della voce d'inventario"
+    inventory_variant_title: "Titolo alternativo dell'elemento"
+    inventory_guidelines: "Linee guida: Come nel sommario o indice"
+    inventory_incipits: "Incipit secondo la voce d'inventario"
+    standardized_piece_description: "Descrizione standard del brano riportato nell'inventario"
+    standardized_description_guidelines: "Linee guida: Forma codificata dell'area della trascrizione"
+    original_source_material_description: "Descrizione materiale della fonte originariamente descritta nell'inventario"
+    identified_printed_edition_exemplar: "Esemplare identificato dell'edizione a stampa"
+    identified_printed_edition: Edizione a stampa identificata
+    exemplar: "Esemplare"
   languages:
     albanian: Albanese
     afrikaans: Afrikaans
@@ -534,6 +550,7 @@ it:
     general_note_incipits: Commento all'incipit musicale
     general_note_institution: Nota generale
     general_note_personal: Nota generale
+    genre: Genere musicale
     geodata: Informazioni geografiche
     geographic_area_code: Codice dell'area geografica
     geographic_name: Nome geografico
@@ -585,6 +602,7 @@ it:
     invalid_standard_number: Numero standard o codice standard annullato/non valido
     inventory: Inventario
     inventory_item: Voce d'inventario
+    inventory_items: Inventory items
     inventory_number: Numero nell'inventario
     inventory_source: Inventario
     isbn: ISBN
@@ -854,6 +872,7 @@ it:
     retrospective_conversion: Conversione retrospettiva
     rism_id_number: Numero documento RISM
     role: Personaggio
+    scoring: Organico
     scoring_in_movement: Organico del movimento
     scoring_summary: Organico sintetico
     scribe: Copista
@@ -978,22 +997,7 @@ it:
     work_tag_type: Tipo di Tag
     year: Anno
     years_birth_death: Data di nascita e di morte
-  inventories:
-    exemplar: "Esemplare"
-    identifications: "Identificazioni"
-    identified_printed_edition: "Edizione a stampa identificata"
-    identified_printed_edition_exemplar: "Esemplare dell'edizione a stampa identificata"
-    inventory_category_section: "Categoria/sezione dell'inventario"
-    inventory_full_transcription: "Trascrizione completa dell'elemento dell'inventario"
-    inventory_incipits: "Incipit come riportati nell'elemento dell'inventario"
-    inventory_item_number_page: "Numero/pagina dell'elemento nell'inventario"
-    inventory_item_transcription: "Trascrizione dell'elemento dell'inventario"
-    inventory_source_link: "Collegamento alla fonte dell'inventario"
-    inventory_variant_title: "Titolo variante dell'elemento dell'inventario"
-    original_source_material_description: "Descrizione del materiale della fonte originale elencata nell'inventario"
-    standardized_piece_description: "Descrizione standardizzata del brano registrato nell'inventario"
   relations:
-    P60190: "Edizione a stampa identificata"
     P60191: "Fonte correlata"
     P60198: "Materiale addizionale"
     P60311: "Copiato da"
@@ -1003,6 +1007,7 @@ it:
     P60274: "Arrangiato come"
     P60194: "Inserto in"
     P60183: "Inserto"
+    P60190: "Edizione a stampa identificata"
   relations_works:
     P60250: "Opera derivata"
     P60305: "Si basa su"

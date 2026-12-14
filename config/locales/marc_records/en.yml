@@ -415,6 +415,7 @@ en:
     content_type: Content type
     contents_note: Contents note
     contributor: Contributor
+    contributing_project_record_id: Contributing project record ID
     control_fields: Control fields
     control_number_identifier: Control number identifier
     control_subfield: Control subfield
@@ -602,6 +603,7 @@ en:
     invalid_standard_number: Canceled/invalid standard number or code
     inventory: Inventory
     inventory_item: Inventory item
+    inventory_items: Inventory items
     inventory_number: Inventory number
     inventory_source: Inventory source
     isbn: ISBN

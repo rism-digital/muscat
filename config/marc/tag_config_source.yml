@@ -868,6 +868,8 @@
       - :occurrences: "?"
         :foreign_class: ^0
         :foreign_field: corporate_name
+    - - i
+      - :occurrences: "?"
     - - u
       - :occurrences: "?"
   "930":

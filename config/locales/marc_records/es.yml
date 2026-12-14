@@ -33,6 +33,22 @@ es:
     when_to_input_new_record: Cuándo crear un nuevo registro (música impresa)
     workflow: Flujo de trabajo
     'yes': 'Sí'
+  inventories:
+    identifications: "Identifications"
+    inventory_item_transcription: "Transcription of item in the inventory"
+    inventory_source_link: "Link to the inventory source"
+    inventory_category_section: "Category/Section in the inventory"
+    inventory_item_number_page: "Number/page in the inventory"
+    inventory_full_transcription: "Full transcription of item"
+    inventory_variant_title: "Variant title of item"
+    inventory_guidelines: "Guidelines: Like in TOC, index"
+    inventory_incipits: "Incipits as given on item in the inventory"
+    standardized_piece_description: "Standardized description of the piece recorded in the inventory"
+    standardized_description_guidelines: "Guidelines: Encoded form of the transcription area"
+    original_source_material_description: "Material description of the original source listed in the inventory"
+    identified_printed_edition_exemplar: "Identified exemplar of the printed edition"
+    identified_printed_edition: Identified printed edition
+    exemplar: "Ejemplar"
   languages:
     albanian: Albano
     afrikaans: Afrikáans
@@ -534,6 +550,7 @@ es:
     general_note_incipits: Nota general
     general_note_institution: Nota general
     general_note_personal: Nota general
+    genre: Genre
     geodata: Información geográfica
     geographic_area_code: Código geográfico de área
     geographic_name: Nombre geográfico
@@ -585,6 +602,7 @@ es:
     invalid_standard_number: Número o código estándar cancelado/inválido
     inventory: Inventario
     inventory_item: Artículo de inventario
+    inventory_items: Inventory items
     inventory_number: Número de inventario
     inventory_source: Fuente de inventario
     isbn: ISBN
@@ -854,6 +872,7 @@ es:
     retrospective_conversion: Conversión retrospectiva
     rism_id_number: Número de ID de RISM
     role: Personaje
+    scoring: Scoring
     scoring_in_movement: Plantilla/orgánico del movimiento
     scoring_summary: Resumen de Plantilla/Orgánico
     scribe: Copista
@@ -978,22 +997,7 @@ es:
     work_tag_type: Tipo de etiqueta
     year: Año
     years_birth_death: Años de nacimiento y muerte
-  inventories:
-    exemplar: "Ejemplar"
-    identifications: "Identificaciones"
-    identified_printed_edition: "Edición impresa identificada"
-    identified_printed_edition_exemplar: "Ejemplar de la edición impresa identificada"
-    inventory_category_section: "Categoría/sección del inventario"
-    inventory_full_transcription: "Transcripción completa del elemento del inventario"
-    inventory_incipits: "Incipits tal como aparecen en el elemento del inventario"
-    inventory_item_number_page: "Número/página del elemento del inventario"
-    inventory_item_transcription: "Transcripción del elemento del inventario"
-    inventory_source_link: "Enlace a la fuente del inventario"
-    inventory_variant_title: "Título variante del elemento del inventario"
-    original_source_material_description: "Descripción material de la fuente original incluida en el inventario"
-    standardized_piece_description: "Descripción normalizada de la pieza registrada en el inventario"
   relations:
-    P60190: "Edición impresa identificada"
     P60191: "Fuente relacionada"
     P60198: "Material adicional"
     P60311: "Copiado de"
@@ -1003,6 +1007,7 @@ es:
     P60274: "Arreglo como"
     P60194: "Inserción en"
     P60183: "Insertar"
+    P60190: "Identified printed edition"
   relations_works:
     P60250: "Tiene derivado"
     P60305: "Is based on"

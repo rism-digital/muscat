@@ -33,6 +33,22 @@ pt:
     when_to_input_new_record: Quando criar um novo registro (música impressa)
     workflow: Fluxo de trabalho
     'yes': 'Sim'
+  inventories:
+    identifications: "Identifications"
+    inventory_item_transcription: "Transcription of item in the inventory"
+    inventory_source_link: "Link to the inventory source"
+    inventory_category_section: "Category/Section in the inventory"
+    inventory_item_number_page: "Number/page in the inventory"
+    inventory_full_transcription: "Full transcription of item"
+    inventory_variant_title: "Variant title of item"
+    inventory_guidelines: "Guidelines: Like in TOC, index"
+    inventory_incipits: "Incipits as given on item in the inventory"
+    standardized_piece_description: "Standardized description of the piece recorded in the inventory"
+    standardized_description_guidelines: "Instruções: Formulário codificado da área de transcrição"
+    original_source_material_description: "Descrição do material da fonte original listada no inventário"
+    identified_printed_edition_exemplar: "Identified exemplar of the printed edition"
+    identified_printed_edition: Edição impressa identificada
+    exemplar: "Exemplar"
   languages:
     albanian: Albanês
     afrikaans: Africânder
@@ -534,6 +550,7 @@ pt:
     general_note_incipits: Nota geral
     general_note_institution: Nota geral
     general_note_personal: Nota geral
+    genre: Genre
     geodata: Informação geográfica
     geographic_area_code: Geographic area code
     geographic_name: Nome geográfico
@@ -585,6 +602,7 @@ pt:
     invalid_standard_number: Número ou código padrão cancelado/invalido
     inventory: Inventário
     inventory_item: Item de inventário
+    inventory_items: Inventory items
     inventory_number: Número do inventário
     inventory_source: Fonte do inventário
     isbn: ISBN
@@ -854,6 +872,7 @@ pt:
     retrospective_conversion: Conversão restropectiva
     rism_id_number: Número ID RISM
     role: Personagem
+    scoring: Scoring
     scoring_in_movement: Formação instrumental no movimento
     scoring_summary: Sintese da formação instrumental
     scribe: Copista
@@ -978,22 +997,7 @@ pt:
     work_tag_type: Tipo de etiqueta
     year: Ano
     years_birth_death: Anos de nascimento e morte
-  inventories:
-    exemplar: "Exemplar"
-    identifications: "Identificações"
-    identified_printed_edition: "Edição impressa identificada"
-    identified_printed_edition_exemplar: "Exemplar da edição impressa identificada"
-    inventory_category_section: "Categoria/secção do inventário"
-    inventory_full_transcription: "Transcrição integral do item no inventário"
-    inventory_incipits: "Incipits tal como apresentados no item do inventário"
-    inventory_item_number_page: "Número/página do item no inventário"
-    inventory_item_transcription: "Transcrição do item no inventário"
-    inventory_source_link: "Ligação à fonte do inventário"
-    inventory_variant_title: "Título variante do item no inventário"
-    original_source_material_description: "Descrição material da fonte original indicada no inventário"
-    standardized_piece_description: "Descrição normalizada da peça registada no inventário"
   relations:
-    P60190: "Edição impressa identificada"
     P60191: "Fonte relacionada"
     P60198: "Material adicional"
     P60311: "Copiado de"
@@ -1003,6 +1007,7 @@ pt:
     P60274: "Arranjado como"
     P60194: "Inserir em"
     P60183: "Inserir"
+    P60190: "Edição impressa identificada"
   relations_works:
     P60250: "Tem derivada"
     P60305: "Está baseado em"
