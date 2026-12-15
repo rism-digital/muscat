@@ -3,7 +3,7 @@
 
 require "csv"
 
-input_path = ARGV.fetch(0, Rails.root.join("2026-11-260a-Export-Ziele.csv").to_s)
+input_path = ARGV.fetch(0, Rails.root.join("places_751.csv").to_s)
 abort "Input file not found: #{input_path}" unless File.file?(input_path)
 
 rows = CSV.read(input_path, headers: true, encoding: "bom|utf-8")
@@ -30,7 +30,7 @@ abort "Missing CSV headers: #{missing_headers.join(', ')}" if missing_headers.an
     end
 
     source.marc.load_source
-    source.marc.add_tag_with_subfields("751", "0": place_id, a: place_name, "8": "01")
+    source.marc.add_tag_with_subfields("751", "0": place_id, a: place_name, "8": "01", "4": "pup")
     source.paper_trail_event = "Add 751 Geographic name places/#{place_id}"
     source.save!
 
