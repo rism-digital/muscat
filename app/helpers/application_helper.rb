@@ -205,6 +205,12 @@ module ApplicationHelper
     return holding.lib_siglum
   end
 
+  def get_allowed_lib_siglum_source(source)
+    return unless source.is_a?(Source) && source.persisted?
+
+    source.lib_siglum.presence
+  end
+
   #Sanitize date of AA filter
   def self.to_sanitized_date(string)
     return if string.blank?

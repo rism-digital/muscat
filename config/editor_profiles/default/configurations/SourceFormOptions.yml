@@ -998,6 +998,7 @@
 "773":
   new_window: sources
   record_type_helper: get_allowed_record_type
+  lib_siglum_helper: get_allowed_lib_siglum_source
   layout:
     fields:
     - - w

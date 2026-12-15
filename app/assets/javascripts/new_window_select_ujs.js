@@ -171,6 +171,9 @@ function newWindowIsSelect() {
 				}
 
 				// Open up the new window
+				if (controller === "sources") {
+					search += "&order=id_desc";
+				}
 				_child = window.open('/admin/' + controller + '?select=true&page=1' + encodeURI(search), null, "location=no");
 				
 				_interval = setInterval(function() {
