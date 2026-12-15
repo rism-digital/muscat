@@ -1090,6 +1090,8 @@
       - "IIIF manifest (other)"
       - "Other"
 "910":
+  tag_params:
+    no_delete_override: true
   layout:
     fields:
     - - a

@@ -233,6 +233,9 @@ class MarcSource < Marc
     by_tags("775").each {|t| t.destroy_yourself}
     by_tags("599").each {|t| t.destroy_yourself}
 
+    # Cataloging history belongs to the original record, not its duplicate.
+    by_tags("910").each {|t| t.destroy_yourself}
+
     #1933 Also delete links to works!
     by_tags("931").each {|t| t.destroy_yourself}
 
