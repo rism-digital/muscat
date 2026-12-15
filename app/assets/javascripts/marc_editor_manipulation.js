@@ -1,16 +1,18 @@
 /**
  * Update form following these rules:
- * - if tag is protected: only overwrite when we are on a "new" page
+ * - if tag is protected: only overwrite on "new", except explicitly allowed
+ *   empty subfields (e.g. missing person life dates)
  * - otherwise:
  *   - overwrite existing tag if multiples are not allowed
- *   - append a new tag if multiples are allowed or tag does not exist
+ *   - reuse empty template occurrences before appending repeatable tags
+ *   - preserve populated non-repeatable tags when importing multiple values
  *
  * Refactor notes:
  * - We no longer call marc_json_get_tags(...)
  * - We no longer track Last_tag / index
  * - We pass each field object directly to the called functions
  */
-function _marc_editor_update_from_json(data, protected_fields, allow_multiple = false) {
+function _marc_editor_update_from_json(data, protected_fields, allow_multiple = false, fill_empty_subfields = {}) {
   let fields = data["fields"] || [];
   let is_new_page = $("body").hasClass("new");
 
@@ -31,6 +33,15 @@ function _marc_editor_update_from_json(data, protected_fields, allow_multiple = 
     if (protected_fields.includes(field_data.tag)) {
       if (is_new_page) {
         _marc_editor_overwrite_tag(field_data);
+      } else {
+        let allowed = fill_empty_subfields[field_data.tag] || [];
+        let block = $(".marc_editor_tag_block[data-tag='" + field_data.tag + "']").children(".tag_toplevel_container").first();
+        (field_data.subfields || []).forEach(function(subfield) {
+          let inputs = _marc_editor_find_tag_element(block, field_data.tag, subfield.code);
+          if (allowed.includes(subfield.code) && inputs.length && inputs.toArray().every(input => !String($(input).val() || "").trim())) {
+            _marc_editor_write_value(block, field_data.tag, subfield.code, subfield.content);
+          }
+        });
       }
       return;
     }
@@ -75,7 +86,7 @@ function _marc_editor_field_is_empty(field_data) {
   }
 
   if (field_data.type === "datafield") {
-    return !field_data.subfields || field_data.subfields.length === 0;
+    return !(field_data.subfields || []).some(subfield => String(subfield.content || "").trim() !== "");
   }
 
   return true;
@@ -129,9 +140,9 @@ function _marc_editor_write_value(target_block, tag, code, raw_value) {
  * - old version expected a flattened object like { a: "...", 2: "WKP" }
  * - new version accepts the real field object
  */
-function _marc_editor_overwrite_tag(field_data) {
+function _marc_editor_overwrite_tag(field_data, block = null) {
   let target = field_data.tag;
-  let block = $(".marc_editor_tag_block[data-tag='" + target + "']");
+  block = block || $(".marc_editor_tag_block[data-tag='" + target + "']");
 
   // Controlfields use a synthetic subfield key "value"
   // because the editor lookup function always expects a subfield code.
@@ -217,14 +228,14 @@ function _marc_editor_extract_tag_data(block, tag) {
  * Compare two flattened tag-data objects.
  *
  * They are considered identical only if:
- * - they have the exact same set of subfield keys
+ * - they have the same populated subfields (empty template inputs are ignored)
  * - each key has the exact same value
  *
- * So if one has more/fewer subtags, they are different.
+ * Additional populated subfields make the tags different.
  */
 function _marc_editor_same_tag_data(a, b) {
-  let a_keys = Object.keys(a).sort();
-  let b_keys = Object.keys(b).sort();
+  let a_keys = Object.keys(a).filter(key => String(a[key]).trim() !== "").sort();
+  let b_keys = Object.keys(b).filter(key => String(b[key]).trim() !== "").sort();
 
   if (a_keys.length !== b_keys.length) return false;
 
@@ -266,7 +277,7 @@ function _marc_editor_has_exact_duplicate_tag(parent_dl, field_data) {
 
 
 /**
- * Create a new rendered tag block from the incoming MARC field object.
+ * Fill an empty tag block, or create a new occurrence if repetition is allowed.
  *
  * Refactor notes:
  * - old version expected flattened data
@@ -284,16 +295,25 @@ function _marc_editor_create_new_tag(field_data) {
     return;
   }
 
-  let new_dt = placeholder.clone();
+  let existing_blocks = parent_dl.children(".tag_toplevel_container[data-tag='" + target + "']");
+  let empty_block = existing_blocks.filter(function() {
+    let values = _marc_editor_extract_tag_data($(this), target);
+    return Object.values(values).every(value => value.trim() === "");
+  }).first();
 
-  if (field_data.type === "controlfield") {
-    _marc_editor_write_value(new_dt, target, "value", field_data.content);
-  } else {
-    (field_data.subfields || []).forEach(function(subfield_data) {
-      _marc_editor_write_value(new_dt, target, subfield_data.code, subfield_data.content);
-    });
+  if (empty_block.length) {
+    _marc_editor_overwrite_tag(field_data, empty_block);
+    return;
   }
 
+  // allow_multiple permits importing several values, but must not override
+  // the MARC configuration for non-repeatable fields such as person 375.
+  if (existing_blocks.length && parent_dl.attr("data-repeatable") === "false") {
+    return;
+  }
+
+  let new_dt = placeholder.clone();
+  _marc_editor_overwrite_tag(field_data, new_dt);
   new_dt.toggleClass("tag_placeholders tag_toplevel_container");
   parent_dl.append(new_dt);
   new_dt.show();

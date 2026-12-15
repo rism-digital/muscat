@@ -6,11 +6,7 @@
 #   # => { date_b: "+1616-00-00T00:00:00Z", date_d: "+1676-00-00T00:00:00Z" } or nil
 #
 #   Wikidata::Parsers::DateToRism.wikidata2rism(h)
-#   # => "1600p-1600p" (per current mapping rules) or nil
-#
-# Notes:
-# - This intentionally returns only the raw time strings in get_dates.
-# - Precision/qualifiers can be added later if needed; current mapping is based on the string shape.
+#   # => "1616-1676" or nil
 
 module Wikidata
   module Parsers
@@ -53,8 +49,8 @@ module Wikidata
       # If one side is missing, that key is nil.
       # Returns nil only if BOTH are missing/unavailable.
       def get_dates(item_json)
-        b = Base.best_statement(item_json, PID_DATE_OF_BIRTH)
-        d = Base.best_statement(item_json, PID_DATE_OF_DEATH)
+        b = best_time_statement(item_json, PID_DATE_OF_BIRTH)
+        d = best_time_statement(item_json, PID_DATE_OF_DEATH)
 
         date_b, type_b, precision_b = time_string_from_statement(b)
         date_d, type_d, precision_d = time_string_from_statement(d)
@@ -74,8 +70,7 @@ module Wikidata
       #
       # Rules implemented (current):
       # - Exact year => "1879"
-      # - YYYY-00-00 => century_start + "p" (after), e.g. 1616-00-00 => "1600p"
-      # - YYYY-MM-00 => year + "c" (not exact)
+      # - Unknown month/day does not make a known year approximate.
       # - Missing death => "*" suffix
       # - Missing birth => "+" suffix
       #
@@ -91,8 +86,7 @@ module Wikidata
         b_tok = token_from_time_string(date_b)
         d_tok = token_from_time_string(date_d)
 
-        extra = [date_hash[:type_b].to_s, date_hash[:type_d].to_s].compact.reject(&:blank?).join(", ").strip
-        extra = " (#{extra})" if !extra.blank?
+        extra = calendar_suffix(date_hash)
 
         return nil if b_tok.nil? && d_tok.nil?
         return "#{b_tok}*#{extra}" if b_tok && d_tok.nil?
@@ -102,6 +96,54 @@ module Wikidata
       end
 
       # ---- internals ----
+
+      # A preferred unknown/no-value statement must not hide another statement
+      # containing a usable date. Still ignore deprecated dates and prefer valid
+      # preferred statements over normal ones.
+      def best_time_statement(item_json, pid)
+        statements = Base.statements(item_json, pid).select do |statement|
+          next false unless statement.is_a?(Hash) && statement["rank"] != "deprecated"
+
+          time = Base.value_content_hash(statement)&.dig("time")
+          time.is_a?(String) && parse_time_ymd(time).first
+        end
+        statements.find { |statement| statement["rank"] == "preferred" } || statements.first
+      end
+
+      # Wikidata represents unknown components as zero. Format the available
+      # components directly: Date.iso8601 cannot parse a year-only Wikidata date.
+      # Precision also prevents placeholder month/day values from being shown.
+      def format_time_string(time_str, precision = nil)
+        return unless time_str.is_a?(String)
+
+        year, month, day = parse_time_ymd(time_str)
+        return unless year
+
+        precision = precision.nil? ? (day ? 11 : month ? 10 : 9) : precision.to_i
+        return year.to_s if precision <= 9 || month.nil?
+        return format("%02d.%s", month, year) if precision == 10 || day.nil?
+
+        format("%02d.%02d.%s", day, month, year)
+      end
+
+      def life_date_note(date_hash)
+        return unless date_hash.is_a?(Hash)
+
+        dates = %w[b d].filter_map do |side|
+          time = date_hash["date_#{side}".to_sym] || date_hash["date_#{side}"]
+          precision = date_hash["precision_#{side}".to_sym] || date_hash["precision_#{side}"]
+          format_time_string(time, precision)
+        end
+        return if dates.empty?
+
+        dates.join("-") + calendar_suffix(date_hash)
+      end
+
+      def calendar_suffix(date_hash)
+        calendars = %w[b d].map { |side| (date_hash["type_#{side}".to_sym] || date_hash["type_#{side}"]).to_s }
+        calendars = calendars.reject(&:blank?).uniq
+        calendars.empty? ? "" : " (#{calendars.join(', ')})"
+      end
 
       # Extracts "+YYYY-..T..Z" from a P569/P570 statement if present, else nil.
       def time_string_from_statement(statement)
@@ -120,22 +162,8 @@ module Wikidata
       def token_from_time_string(time_str)
         return nil unless time_str.is_a?(String)
 
-        year, month, day = parse_time_ymd(time_str)
+        year, = parse_time_ymd(time_str)
         return nil unless year
-
-        # YYYY-00-00 -> century start + "p"
-        # NOTE just use the given year
-        #if month.nil? && day.nil?
-        #  century_start = (year / 100) * 100
-        #  return "#{century_start}p"
-        #end
-
-        # YYYY-MM-00 -> year + "c"
-        if month && day.nil?
-          return "#{year}c"
-        end
-
-        # full date -> exact year
         year.to_s
       end
 

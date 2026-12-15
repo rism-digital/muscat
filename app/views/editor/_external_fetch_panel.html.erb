@@ -7,6 +7,7 @@
   data-input-param="<%= input_param %>"
   data-target-panel="<%= target_panel %>"
   data-protected-tags='<%= protected_tags.to_json %>'
+  data-fill-empty-subfields='<%= (local_assigns[:fill_empty_subfields] || {}).to_json %>'
 >
   <div class="panel tab_panel" name="external_fetch">
     <h3><%= title %></h3>

@@ -114,34 +114,10 @@ module Wikidata
         new_marc.add_tag_with_subfields("551", a: data.dig(:place_of_death, :name), "i": "so", "0": find_muscat_place(data[:place_of_death]))
       end
 
-      ## Create the 678 date
-      from = Date.iso8601(data.dig(:wikidata_dates, :date_b)) rescue nil
-      to   = Date.iso8601(data.dig(:wikidata_dates, :date_d)) rescue nil
-
-      format_date = ->(date, precision) {
-        next unless date
-
-        case precision.to_i
-        when 9  then date.strftime('%Y')
-        when 10 then date.strftime('%m.%Y')
-        when 11 then date.strftime('%d.%m.%Y')
-        else         date.strftime('%d.%m.%Y') # Fallback...
-        end
-      }
-
-      dates = [
-        format_date.call(from, data.dig(:wikidata_dates, :precision_b)),
-        format_date.call(to, data.dig(:wikidata_dates, :precision_d))
-      ].compact.join('-')
-
-      if from || to
-        from_type = data.dig(:wikidata_dates, :type_b)
-        to_type = data.dig(:wikidata_dates, :type_d)
-        extra = [from_type.to_s, to_type.to_s].compact.reject(&:blank?).join(", ").strip
-        extra = " (#{extra})" if !extra.blank?
-
+      dates = Parsers::DateToRism.life_date_note(data[:wikidata_dates])
+      if dates.present?
         new_marc.by_tags("678").each {|t2| t2.destroy_yourself}
-        new_marc.add_tag_with_subfields("678", a: "#{dates}#{extra}")
+        new_marc.add_tag_with_subfields("678", a: dates)
       end
 
       if data[:description]

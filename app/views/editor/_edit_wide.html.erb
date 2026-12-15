@@ -25,6 +25,7 @@
 	input_param: "wikidata_id",
 	target_panel: "marc_editor_panel",
 	protected_tags: ["001", "040", "042", "100"],
+	fill_empty_subfields: { "100" => ["d"] },
 	title: I18n.t("wikidata.merge_from_wikidata"),
 	help_partial: "shared/wikidata_help"
 	} %>

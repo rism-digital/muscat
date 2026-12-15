@@ -7,7 +7,7 @@
         :locals => { :tag_name => tag_name, :empty_header => true, :imported => false   } %>
 </div>
 
-<dl class="marc_editor_tag_block <%= (@item.marc.config.multiples_allowed? tag_name) ? "sortable" : "" %>" data-tag="<%= tag_name %>">
+<dl class="marc_editor_tag_block <%= (@item.marc.config.multiples_allowed? tag_name) ? "sortable" : "" %>" data-tag="<%= tag_name %>" data-repeatable="<%= @item.marc.config.multiples_allowed?(tag_name) %>">
 
 <%- tags.each do |marc_tag| %>
 	<% not_sortable = marc_tag.imported? ? "not_sortable" : "" %>

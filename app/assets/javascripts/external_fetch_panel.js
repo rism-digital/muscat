@@ -3,6 +3,7 @@ function initExternalFetchPanel($panel) {
   var inputParam = $panel.data("input-param") || "id";
   var targetPanel = $panel.data("target-panel") || "marc_editor_panel";
   var protectedTags = $panel.data("protected-tags") || [];
+  var fillEmptySubfields = $panel.data("fill-empty-subfields") || {};
   var sidebarSelector = $panel.data("sidebar");
 
   var $input = $panel.find(".external-fetch-input");
@@ -27,7 +28,7 @@ function initExternalFetchPanel($panel) {
       complete: function() { $loader.hide(); },
       success: function(response) {
         var data = response.data || response;
-        _marc_editor_update_from_json(data, protectedTags, true);
+        _marc_editor_update_from_json(data, protectedTags, true, fillEmptySubfields);
         marc_editor_show_panel(targetPanel);
       },
       error: function(jqXHR, textStatus, errorThrown) {
