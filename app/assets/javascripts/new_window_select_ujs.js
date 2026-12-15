@@ -152,29 +152,31 @@ function newWindowIsSelect() {
 				var selection_record_type = $(this).data("selection-record-type")
 				var selection_lib_siglum = $(this).data("selection-lib-siglum")
 				
-				var search = "";
+				var url = new URL('/admin/' + controller, window.location.origin);
+				var search = new URLSearchParams({select: "true", page: "1"});
 				if (new_window_field) {
 					var ac = toplevel_li.find(".autocomplete_new_window");
 					var value = ac.val();
 					if (value) {
-						search = "&q[" + new_window_field + "]=" + value;
+						search.set("q[" + new_window_field + "]", value);
 					}
 				}
 
 				// In selection mode, for sources, we can force the record type
 				if (selection_record_type) {
-					search += "&q[record_type_with_integer]=record_type:" + selection_record_type;
+					search.set("q[record_type_with_integer]", "record_type:" + selection_record_type);
 				}
 				// And also the lib siglum
 				if (selection_lib_siglum) {
-					search += "&q[lib_siglum_with_integer]=lib_siglum:" + selection_lib_siglum;
+					search.set("q[lib_siglum_with_integer]", "lib_siglum:" + selection_lib_siglum);
 				}
 
 				// Open up the new window
 				if (controller === "sources") {
-					search += "&order=id_desc";
+					search.set("order", "id_desc");
 				}
-				_child = window.open('/admin/' + controller + '?select=true&page=1' + encodeURI(search), null, "location=no");
+				url.search = search.toString();
+				_child = window.open(url.href, null, "location=no");
 				
 				_interval = setInterval(function() {
 					if (_child && _child.closed) {
