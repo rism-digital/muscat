@@ -20,8 +20,8 @@ RSpec.describe Users::PasswordsController, type: :controller do
     expect(response).to have_http_status(:ok)
     account = page.at_css('input[autocomplete="username"]')
     expect(account["value"]).to eq(user.username)
-    expect(account["type"]).to eq("hidden")
-    expect(page.at_css(".password-reset-account").text).to include(user.username)
+    expect(account["type"]).to eq("text")
+    expect(account["readonly"]).to eq("readonly")
     %w[password password_confirmation].each do |field|
       input = page.at_css("input[name='user[#{field}]']")
       expect(input["type"]).to eq("password")
