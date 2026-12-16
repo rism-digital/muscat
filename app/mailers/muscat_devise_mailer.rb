@@ -16,9 +16,13 @@ class MuscatDeviseMailer < Devise::Mailer
     @invitation_sigla = sigla.first(20)
     @invitation_sigla_remaining = [sigla.size - 20, 0].max
 
-    attachments.inline["rism-logo.png"] = File.binread(
-      Rails.root.join("public", "images", "logo-large-zr.png")
-    )
+    attach_rism_logo
+
+    super
+  end
+
+  def reset_password_instructions(record, token, opts = {})
+    attach_rism_logo
 
     super
   end
@@ -27,5 +31,11 @@ class MuscatDeviseMailer < Devise::Mailer
 
   def force_english_locale(&block)
     I18n.with_locale(:en, &block)
+  end
+
+  def attach_rism_logo
+    attachments.inline["rism-logo.png"] = File.binread(
+      Rails.root.join("public", "images", "logo-large-zr.png")
+    )
   end
 end
