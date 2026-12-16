@@ -3,6 +3,19 @@ require "rails_helper"
 RSpec.describe MuscatDeviseMailer, type: :mailer do
   let(:user) { build(:user, name: "Invited <Cataloguer>", username: "invitee") }
 
+  ["localhost:3000", "https://muscat-test.rism.info"].each do |configured_url|
+    it "uses #{configured_url} for the password reset link" do
+      stub_const("RISM::MUSCAT_URL", configured_url)
+      mail = described_class.reset_password_instructions(user, "reset-test-token").message
+      link = Nokogiri::HTML(mail.body.decoded).at_css('a[href*="reset_password_token"]')["href"]
+      uri = URI.parse(link)
+      expected = URI.parse(configured_url.start_with?("https://") ? configured_url : "http://#{configured_url}")
+
+      expect([uri.scheme, uri.host, uri.port]).to eq([expected.scheme, expected.host, expected.port])
+      expect(uri.query).to include("reset_password_token=reset-test-token")
+    end
+  end
+
   def invitation_with_sigla(groups)
     workgroups = groups.map do |sigla|
       instance_double(Workgroup, institutions: sigla.map { |siglum| instance_double(Institution, siglum: siglum) })

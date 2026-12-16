@@ -205,6 +205,15 @@ class User < ApplicationRecord
     end
   end
 
+  # Recoverable uses this lookup rather than find_for_database_authentication.
+  # Reuse the same username/email matching while preserving token lookups.
+  def self.find_first_by_auth_conditions(conditions, opts = {})
+    attributes = conditions.to_h.symbolize_keys.merge(opts)
+    return super unless attributes.key?(:login)
+
+    find_for_database_authentication(attributes)
+  end
+
   def secure_password
     return true if !password
     if (password.length < 8)

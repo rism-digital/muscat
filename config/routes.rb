@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   
   active_admin_devise_config = ActiveAdmin::Devise.config.deep_dup
   active_admin_devise_config[:controllers][:invitations] = "users/invitations"
+  active_admin_devise_config[:controllers][:passwords] = "users/passwords"
   devise_for :users, active_admin_devise_config
   ActiveAdmin.routes(self)
   

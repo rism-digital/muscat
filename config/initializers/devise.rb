@@ -230,7 +230,7 @@ Devise.setup do |config|
   # ==> Configuration for :recoverable
   #
   # Defines which key will be used when recovering the password for an account
-  # config.reset_password_keys = [ :email ]
+  config.reset_password_keys = [ :login ]
   config.sign_in_after_reset_password = false
 
   # Time interval you can reset your password with a reset password key.

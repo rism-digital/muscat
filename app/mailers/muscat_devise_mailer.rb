@@ -1,6 +1,14 @@
 class MuscatDeviseMailer < Devise::Mailer
   around_action :force_english_locale
 
+  def default_url_options
+    # Email has no request host. Use the configured public URL, including the
+    # development port, rather than the environment's hardcoded mailer host.
+    url = RISM::MUSCAT_URL
+    uri = URI.parse(url.include?("://") ? url : "http://#{url}")
+    super.merge(host: uri.host, port: uri.port, protocol: uri.scheme)
+  end
+
   def invitation_instructions(record, token, opts = {})
     sigla = record.workgroups.includes(:institutions)
       .flat_map { |workgroup| workgroup.institutions.map(&:siglum) }
