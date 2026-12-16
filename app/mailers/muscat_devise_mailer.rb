@@ -10,12 +10,6 @@ class MuscatDeviseMailer < Devise::Mailer
   end
 
   def invitation_instructions(record, token, opts = {})
-    sigla = record.workgroups.includes(:institutions)
-      .flat_map { |workgroup| workgroup.institutions.map(&:siglum) }
-      .compact_blank.uniq.sort
-    @invitation_sigla = sigla.first(20)
-    @invitation_sigla_remaining = [sigla.size - 20, 0].max
-
     attach_rism_logo
 
     super

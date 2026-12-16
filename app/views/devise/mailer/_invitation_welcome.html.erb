@@ -6,18 +6,6 @@
   This is the URL to access Muscat: <%= link_to("https://muscat.rism.info/", "https://muscat.rism.info/") %>
 </p>
 
-<div style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
-  <% if @invitation_sigla.any? %>
-  You have permissions to enter and edit records for the following sigla (first 20 shown):
-  <div style="margin-top:8px;padding:10px 12px;border:1px solid #dddddd;border-radius:4px;background-color:#eeeeee;color:#273746;font-family:Consolas,'Courier New',monospace;font-size:14px;line-height:22px;overflow-wrap:break-word;">
-    <%= @invitation_sigla.join(", ") %>
-  </div>
-  <% if @invitation_sigla_remaining.positive? %> (<%= @invitation_sigla_remaining %> more)<% end %>
-  <% else %>
-  No sigla have been assigned yet. Please contact the editorial team if you need access.
-  <% end %>
-</div>
-
 <p style="margin:0 0 18px;font-size:15px;line-height:24px;color:#465665;">
   You have been added to the Muscat Google Group discussion list. It is a low-traffic list, but it includes all Muscat users and is the official communication channel for updates and changes relating to Muscat.
 </p>
