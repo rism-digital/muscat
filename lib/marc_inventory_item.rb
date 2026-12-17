@@ -65,6 +65,8 @@ class MarcInventoryItem < Marc
 
   def reset_to_new
     first_occurance("001").content = "__TEMP__"
+    # A duplicate gets a fresh 773 link to its parent inventory.
+    by_tags("773").each(&:destroy_yourself)
   end
 
 end
