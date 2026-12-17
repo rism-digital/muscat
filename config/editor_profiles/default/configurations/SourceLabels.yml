@@ -829,6 +829,8 @@ egr:
   label: records.engraver
 evp:
   label: records.event_place
+pup:
+  label: records.place_publication
 examined:
   label: records.material_examined
 fij:
