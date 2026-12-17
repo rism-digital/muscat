@@ -41,7 +41,10 @@ groups:
     - '691'
     - '500'
     - '599'
-
+    - '856'
+    all_tag_templates: 
+      "856": marc_show/show_link
+      
   edit_identifications:
     all_tags:
     - '786'

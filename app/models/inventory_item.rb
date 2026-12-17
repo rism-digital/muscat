@@ -299,7 +299,7 @@ class InventoryItem < ApplicationRecord
     end
 
   end
-
+  
   ransacker :"786i", proc{ |v| } do |parent| parent.table[:id] end
 
 end
