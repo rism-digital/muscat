@@ -72,7 +72,9 @@ class BulkMarcEditorJob < Muscat::ProgressTrackingJob
   # record editing starts. Only delete the draft belonging to this job; a forged
   # or duplicate payload must not remove a different job's active preview.
   def after(job)
-    BulkMarcEditDraft.where(id: @preview_draft_id, delayed_job_id: job.id).delete_all if @preview_draft_id
+    if Rails.configuration.x.bulk_marc_editor_enabled && @preview_draft_id
+      BulkMarcEditDraft.where(id: @preview_draft_id, delayed_job_id: job.id).delete_all
+    end
   end
 
   def max_attempts
