@@ -415,6 +415,7 @@ pl:
     content_type: Typ zawartości
     contents_note: Uwaga do zawartości
     contributor: Kontrybutor
+    contributing_project_record_id: ID rekordu projektu współtworzącego
     control_fields: Pola kontrolne
     control_number_identifier: Identyfikator numeru kontrolnego
     control_subfield: Podpole sterowania
@@ -602,7 +603,7 @@ pl:
     invalid_standard_number: Anulowany/nieważny numer standardowy lub kod
     inventory: Inwentarz
     inventory_item: Indywidualny wpis pozycji w inwentarzu
-    inventory_items: Inventory items
+    inventory_items: Pozycje inwentarza
     inventory_number: Numer inwentarzowy
     inventory_source: Źródło inwentarz
     isbn: ISBN

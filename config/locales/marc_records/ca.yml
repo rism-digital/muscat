@@ -415,6 +415,7 @@ ca:
     content_type: Tipus de contingut
     contents_note: Nota de contingut
     contributor: Col·laborador
+    contributing_project_record_id: Contributing project record ID
     control_fields: Camps de control
     control_number_identifier: Identificador de número de control
     control_subfield: Subcamp de control

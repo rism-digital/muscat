@@ -415,6 +415,7 @@ es:
     content_type: Tipo de contenido
     contents_note: Nota sobre el contenido
     contributor: Colaborador
+    contributing_project_record_id: Contribuyendo al registro del ID del proyecto
     control_fields: Campos de control
     control_number_identifier: Identificador del número de control
     control_subfield: Subcampo de control

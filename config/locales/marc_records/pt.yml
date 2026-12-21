@@ -415,6 +415,7 @@ pt:
     content_type: Tipo de conteúdo
     contents_note: Nota de conteúdo
     contributor: Contribuidor
+    contributing_project_record_id: Contributing project record ID
     control_fields: Campos de controle
     control_number_identifier: Identificador de número de controle
     control_subfield: Subcampo de controlo
@@ -602,7 +603,7 @@ pt:
     invalid_standard_number: Número ou código padrão cancelado/invalido
     inventory: Inventário
     inventory_item: Item de inventário
-    inventory_items: Inventory items
+    inventory_items: Itens de inventário
     inventory_number: Número do inventário
     inventory_source: Fonte do inventário
     isbn: ISBN

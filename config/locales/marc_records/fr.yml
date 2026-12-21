@@ -415,6 +415,7 @@ fr:
     content_type: Type de contenu
     contents_note: Note sur le contenu
     contributor: Collaborateur
+    contributing_project_record_id: Contributing project record ID
     control_fields: Champs de contrôle
     control_number_identifier: Identité du numéro de contrôle
     control_subfield: Sous-zone de contrôle
