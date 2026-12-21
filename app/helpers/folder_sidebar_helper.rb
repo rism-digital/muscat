@@ -1,5 +1,6 @@
 module FolderSidebarHelper
   def folder_bulk_marc_available?(folder)
+    return false unless Rails.configuration.x.bulk_marc_editor_enabled
     return false unless current_user.has_role?(:admin)
 
     BulkMarc::Configuration.new(folder.folder_model)

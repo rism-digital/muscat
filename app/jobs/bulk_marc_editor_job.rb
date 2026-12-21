@@ -15,6 +15,8 @@ class BulkMarcEditorJob < Muscat::ProgressTrackingJob
   end
 
   def perform
+    raise BulkMarcEditor::InvalidOperation, "Bulk MARC editor is disabled" unless Rails.configuration.x.bulk_marc_editor_enabled
+
     # The controller supplies the actor from the authenticated session.
     # Recheck current access in case it changed while the job was queued.
     requester = User.find_by(id: @requesting_user_id)

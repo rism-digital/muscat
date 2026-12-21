@@ -53,6 +53,8 @@ class BulkMarcEditDraft < ApplicationRecord
   end
 
   def enqueue!(folder, user)
+    raise BulkMarc::InvalidOperation, "Bulk MARC editor is disabled" unless Rails.configuration.x.bulk_marc_editor_enabled
+
     with_lock do
       ensure_context!(folder.id, user.id, operations)
       ensure_reviewable!

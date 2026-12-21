@@ -1,4 +1,7 @@
 # coding: utf-8
+# Set to true to restore the Bulk MARC Editor.
+Rails.application.config.x.bulk_marc_editor_enabled = false
+
 # Customize the ActiveAdmin header to add our own item. NOTE: This class
 # must be registered as the view factory for the header. See below, in the
 # setup block.

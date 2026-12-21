@@ -3,6 +3,8 @@ require "patches/active_admin/resource_dsl"
 module FolderActions
   module BulkMarc
     def self.included(dsl)
+      return unless Rails.configuration.x.bulk_marc_editor_enabled
+
       dsl.member_action :bulk_marc_edit, method: :get do
         return head :forbidden unless current_user.has_role?(:admin)
 
